@@ -107,6 +107,9 @@ class TestCustomTables():
         assert parts == sorted(expected)
 
     def test_rels_extra_rules_patterns(self, rbdb):
+        """Verify that <child_part_num_regex> from "General rule for patterns"
+        matches only valid patterns.
+        """
         rbdb.execute(SQL_RELS_EXTRA_PATTERNS)
         regex = re.compile(r'.+pat\d+(pr\d+)?')
         parts = [part for part, in rbdb if not regex.fullmatch(part)]
@@ -120,6 +123,7 @@ class TestCustomTables():
             '16709pats27',
             '16709pats37',
             '16709pats41',
+            '16709pats44',
             '64784pat0001c01',
             '64784pat0002c01'
         ]
@@ -140,9 +144,7 @@ class TestCustomTables():
             '10111c01pr0005a',
             '35499pr0032a',
             '40514pr0006a',
-            '4555c02pr0001a',
-            '649pr0001HO',  # not a print
-            '649pr0002HO',  # not a print
+            '74432pr0001a',
             '75113pr0001a',
             '75115pr0006a',
             '75115pr0014a',
@@ -152,12 +154,9 @@ class TestCustomTables():
             '75121pr0005a',
             '93088pr0002kc',
             '93088pr0008c01',
-            'dupupn0013c02pr0001a'
+            'dupupn0013c02pr0001a',
         ]
-        expected_nonprints = [
-            '649pr0001HO',
-            '649pr0002HO'
-        ]
+        expected_nonprints = []
         assert extra_prints == expected
         assert nonprints == expected_nonprints
 
@@ -168,17 +167,14 @@ class TestCustomTables():
         '251pr0002',
         '263pr0001',
         '601pr0001',
-        '649pr0001HO',
-        '649pr0002HO',
-        '650pr0001',
         '655pr0001',
         '670pr0001',
-        '671pr0001'
+        '671pr0001',
     ]
 
     def test_rels_extra_rules_print_exceptions(self, rbdb):
         """Verify list of parts <XXX>pr<YYY> where part <XXX> exists and is not
-        a print or <XXX>pr<YYY>.
+        a print of <XXX>pr<YYY>.
         """
         parts = [part for part, in rbdb.execute(SQL_RELS_EXTRA_PRINTS_EXCEPT)]
         assert parts == TestCustomTables.NON_PRINTS
